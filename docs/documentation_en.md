@@ -1,4 +1,6 @@
-# Procedural Wood
+# Procedural Wood: full documentation
+
+[Short README](../README.md) · [Česká verze](documentation_cs.md)
 
 Blender add-on that generates a procedural wood material: annual rings, knots, fibers
 and presets for several wood species. Semester project 3D-T (Procedurální dřevo) for BI-PGA at FIT CTU.
@@ -8,13 +10,18 @@ not from UV coordinates, so the grain continues across edges and every face show
 the cut it would have in a real piece of wood: rings on the end grain, stripes and
 "cathedrals" on the long sides.
 
+[![Addon demo (video)](demo_preview.png)](procedural_wood_demo.mp4)
+
+*Addon demo, 76 s (click to open the video): creating the material, presets, two independent materials, knots and moving the mesh in Edit Mode.
+Music: Elektronomia – Sky High [NCS Release].*
+
 The documentation has three parts:
 
 1. [User documentation](#user-documentation): installation and how to use the add-on
 2. [Theory](#theory): how real wood grows and the algorithms behind the material
-3. Programmer documentation: structure of the code *(to be written)*
+3. [Programmer documentation](#programmer-documentation): structure of the code
 
-![Procedural wood on the default cube](docs/default_wood.png)
+![Procedural wood on the default cube](default_wood.png)
 
 *Default values of the add-on, stylized. They do not match any particular species.*
 
@@ -34,12 +41,12 @@ The documentation has three parts:
    The rest of the repository (README, `docs/`) does not belong in the zip.
 2. In Blender open **Edit → Preferences**.
 
-   ![Edit menu with Preferences](docs/preferences.png)
+   ![Edit menu with Preferences](preferences.png)
 
 3. Go to **Get Extensions**, click the arrow in the top right corner and choose **Install from Disk…**.
    Select the zip.
 
-   ![Install from Disk in Get Extensions](docs/install_addon.png)
+   ![Install from Disk in Get Extensions](install_addon.png)
 
 4. The add-on appears in the **Installed** list. Make sure it is enabled.
 
@@ -54,7 +61,7 @@ The add-on adds a **Wood** tab to the N panel (the sidebar of the 3D Viewport, s
    It contains all the parameters. Every change rebuilds the material immediately.
 5. Pick a species in **Preset**, then fine-tune anything you like.
 
-![Create Wood panel](docs/ui_panel.png)
+![Create Wood panel](ui_panel.png)
 
 ### Editing the material later
 
@@ -89,7 +96,7 @@ of a tree trunk.
 
 **Density** is the number of rings per unit of the object's local coordinates. On the default cube
 (2 units wide), Density 30 means about 30 rings between the pith and the edge.
-One ring is 1 / Density units wide, so a small object needs a lower Density and a large one a higher Density.
+One ring is 1 / Density units wide, so a small object needs a higher Density and a large one a lower Density.
 
 ### Parameters
 
@@ -177,8 +184,9 @@ A preset first resets all parameters to their defaults and then sets the values 
 The **seeds** and the **Finish** stay as they were, so you can try different species on the same random layout.
 After choosing a preset you can change any parameter; the preset menu is only a starting point.
 
-Colors of the presets are calibrated against measured colors of planed, untreated, dry wood.
-The ring width and latewood share of the growth-site variants come from published measurements.
+Colors of the presets are based on measured colors of planed, untreated, dry wood, and the ring width
+and latewood share of the growth-site variants on published measurements. The values are approximate
+(see [Preset design](#preset-design)).
 
 | Preset | Description |
 | --- | --- |
@@ -258,7 +266,7 @@ The model is based on these sources:
 - **End grain and side grain**: a cut across the trunk axis shows circles of rings, a cut along the axis shows
   stripes. An oblique cut shows arches, called **cathedrals**.
 
-![Pith inside and outside the board](docs/center_location.png)
+![Pith inside and outside the board](center_location.png)
 
 *Left: pith inside the board (straight stripes). Right: pith far outside the board (cathedrals).
 Stylized custom values, they do not match any particular species.*
@@ -301,7 +309,7 @@ and a point that lies **85 % into that year**. The whole part tells which ring i
 the fractional part 0–1 tells where inside the year the point lies (the ring profile is made from it). With Latewood 0.2,
 phase 0–0.8 is earlywood and 0.8–1 is latewood. How sharp the transition between them is depends on the profile (see the next step).
 
-![Phase of the year](docs/peachey_steps.png)
+![Phase of the year](peachey_steps.png)
 
 *Phase of the year (fractional part of $`t`$) shown in grayscale on the end grain. Every jump from white to black is the border between two years.*
 
@@ -324,7 +332,7 @@ On the sides they form thin streaks, on the end grain dots. They are mixed into 
 with the Linear Light mode before the color is applied. This shifts the value of the profile,
 so a fiber takes the color of a neighboring part of the year.
 
-![Fiber detail](docs/fibers_detail.png)
+![Fiber detail](fibers_detail.png)
 
 *Detail of the fibers on the side of a board.*
 
@@ -359,7 +367,7 @@ of both fields. For a smooth transition between the trunk and the branch, the mo
 minimum from Larsson et al.:
 
 ```math
-\operatorname{smin}(a, b, k) = \left(\frac{a^k\, b^k}{a^k + b^k}\right)^{1/k}
+\mathrm{smin}(a, b, k) = \left(\frac{a^k\, b^k}{a^k + b^k}\right)^{1/k}
 ```
 
 The sharpness of the joint is $`k = 4.5 + 0.2\,\tau`$, so the joint of a dead knot gets sharper over time.
@@ -371,7 +379,7 @@ turns around and the typical "butterfly" pattern appears.
 **More knots** are joined so that the result does not depend on their order:
 
 ```math
-t = \min(t_{stem}, t_{knot,1}, \dots, t_{knot,n}) + \sum_i f_i\,\big(\operatorname{smin}_i - \min_i\big)
+t = \min(t_{stem}, t_{knot,1}, \dots, t_{knot,n}) + \sum_i f_i\,\big(\mathrm{smin}_i - \min_i\big)
 ```
 
 The color of a knot is controlled by three masks: the whole knot, the dead knot and the dark outline
@@ -382,7 +390,7 @@ The height range is split into equal slots and every knot gets a random position
 The direction changes by the golden angle of 137.5° with a small random spread, so the knots point
 to different sides like branches of a real tree.
 
-![The same knot at three distances from the pith](docs/knot_distance.png)
+![The same knot at three distances from the pith](knot_distance.png)
 
 *The same knot cut at three distances from the pith, from the closest (left) to the farthest (right):
 the knot cut along the branch, a live knot grown together with the rings, and a dead knot with a dark outline.
@@ -392,6 +400,12 @@ Preset Fir, finish Aged.*
 the smooth minimum computed on $`t / d`$, the weight $`f`$ through a Map Range node, and own masks and colors of the knots.
 
 ### Preset design
+
+The presets show the range of species and growth conditions the model can imitate. They are based on independently
+measured values (colors, ring widths, latewood share), which the AI found and turned into presets. The values are,
+however, often averaged across different studies, measured on different samples and partly completed by estimates.
+Treat the presets as approximate: they may not match a particular piece of wood exactly, and their main purpose
+is to show the variability the tool allows.
 
 A preset is only a set of parameter values, the model stays the same. The parameters fall into two groups:
 
@@ -404,79 +418,38 @@ The species presets therefore carry mainly species parameters, and the sites hav
 
 #### Color calibration
 
-The colors are calibrated against measured values in CIELAB. The goal is that the average color of the material
-over several rings matches the measured mean of planed, untreated and dry wood. Only the means are measured;
-the contrast between earlywood and latewood and the middle color of the ramp are estimates.
+The AI set the preset colors so that the average color of the material over several rings matches the measured mean
+of planed, untreated and dry wood. It first estimated them in a Python copy of the shader and then fine-tuned them
+with real renders from Blender running as a Python module. Only the means are measured; the contrast between earlywood
+and latewood is an estimate. For light woods such as pine, an exact color works against a readable grain, so the presets
+keep a readable contrast in exchange for a small difference from the measured mean.
 
-The colors of all presets were calibrated by the AI assistant Claude: it wrote and ran the scripts
-for the calculation and the renders in its own environment directly in the chat and wrote the resulting colors into the presets.
+![Species presets from the side](presets_species_side_view.png)
 
-The calibration has two steps:
-
-1. A quick estimate of the colors in a Python copy of the shader.
-2. A correction by real renders: Blender running as a Python module renders a plane with the material,
-   the average color of the pixels is converted to L\*a\*b\* and the colors are shifted by the difference.
-   This step is repeated three times.
-
-The remaining difference from the measured mean is at most about $`\Delta E \approx 3`$, which is around
-the limit of what the eye notices side by side. A smaller error is possible only with a weaker contrast:
-light woods such as pine have a mean lightness of L\* ≈ 86, and the earlywood cannot get lighter than white.
-The presets keep a readable contrast between earlywood and latewood in exchange for this small color error.
-
-**Example: spruce, pine and larch**
-
-| | Spruce | Pine (heartwood) | Larch |
-| --- | --- | --- | --- |
-| Measured color L\* · a\* · b\* | 80.75 · 2.93 · 21.14 | 84.3 · 3.7 · 22.9 | 76.8 · 7.6 · 24.9 |
-| Source of the color | J. Wood Sci. 2021 | Grekin 2007 | Gierlinger et al. 2004 |
-| Profile | Gradual | Abrupt | Abrupt |
-| Latewood | 0.25 | 0.33 | 0.281 |
-| Density | 36 | 30 | 26 |
-| Roughness early / late | 0.60 / 0.45 | 0.65 / 0.40 | 0.70 / 0.35 |
-
-- **Spruce** turns from earlywood to latewood slowly, so it has the Gradual profile. It is light and has a low contrast.
-- **Pine and larch** have a sudden transition, so they have the Abrupt profile. Their latewood forms distinct dark lines.
-- **Larch** is the darkest and reddest of the three (lowest L\*, highest a\*) and has the largest difference
-  in roughness between earlywood and latewood, because its latewood is very dense.
-
-![Species presets from the side](docs/presets_species_side_view.png)
-
-![Species presets from the top](docs/presets_species_top_view.png)
+![Species presets from the top](presets_species_top_view.png)
 
 *From the left: Spruce, Fir, Pine Sap and Larch, finish Raw. From the top in the same order (row by row).*
 
-The colors are measured; the profile, density and roughness come from the anatomy of the species and from photos.
-The other species are set up the same way.
+The ring profile, density and roughness of the species come from their appearance: spruce turns from earlywood
+to latewood slowly (Gradual profile), pine and larch suddenly (Abrupt profile), with distinct dark lines.
 
 #### Same species from different sites
 
-The site presets take the colors, profile and roughness from the base preset of the species.
-They change the ring width, the latewood share and the regularity according to measurements from studies.
-The base presets of spruce ($`d = 36`$) and pine ($`d = 30`$) stand for an average ring of 2.5 mm,
-and the density of a site preset is scaled by its measured ring width $`w`$: $`d = d_{species} \cdot 2.5\ \text{mm} / w`$.
-For example, mountain spruce with a 2.0 mm ring gets $`d = 36 \cdot 2.5 / 2.0 = 45`$.
-The ratios between the presets match reality, even though the rings are shown about ten times wider for readability.
+The site presets take the colors, profile and roughness from the base preset of spruce or pine. They only change the ring
+width, the latewood share and the regularity according to values from studies: resonance spruce from mountain forests
+has very narrow and regular rings, mountain spruce narrower than lowland spruce, spruce from a fertilized plantation very wide
+rings, pine from northern Sweden narrow ones. Density is converted from the ring width, so the ratios between the presets
+match the measurements, even though the rings are shown about ten times wider for readability.
 
-| Preset | Ring width | Latewood | Density | Other changes | Source |
-| --- | --- | --- | --- | --- | --- |
-| Spruce Resonance | 1.25 mm | 26 % | 72 | very regular rings, weak lobes, straight axis | Dinulică et al. 2015 |
-| Spruce Mountain | 2.0 mm | 25 % | 45 | | Michalec et al. 2020 |
-| Spruce Lowland | 2.7 mm | 23.6 % | 33 | | Michalec et al. 2020 |
-| Spruce Fertilized | more than 2× wider | 15 % (estimate) | 16 | less regular | Silva Fennica 439 |
-| Pine Lapland | 1.45 mm | ~25 % | 52 | less regular | Prietzkof et al. 2014 |
-| Pine Dominant | 3.44 mm | 30 % | 22 | less regular | Fabisiak et al. 2021 |
-| Pine Suppressed | 1.54 mm | 44.5 % | 49 | | Fabisiak et al. 2021 |
+![Site presets from the side](presets_sites_side_view.png)
 
-![Site presets from the side](docs/presets_sites_side_view.png)
-
-![Site presets from the top](docs/presets_sites_top_view.png)
+![Site presets from the top](presets_sites_top_view.png)
 
 *From the left: Spruce Resonance, Spruce Mountain, Spruce Lowland and Spruce Fertilized, finish Raw. From the top in the same order (row by row).*
 
-The most interesting pair are the two pines from the same stand. The suppressed tree grows slowly,
-has narrow rings and almost half of every ring is latewood. In the rendered material it came out noticeably
-darker than the dominant tree (mean lightness L\* 82.9 against 85.6), even though both have the same colors.
-The difference comes only from the latewood share, the same way as in real wood.
+An interesting pair are the two pines from the same stand. The suppressed tree grows slowly, has narrow rings and almost
+half of every ring is latewood. In the rendered material it therefore came out noticeably darker than the dominant tree,
+even though both have the same colors. The difference comes only from the latewood share, the same way as in real wood.
 
 #### Finish data
 
@@ -484,15 +457,14 @@ A finish shifts all colors of the material by a measured difference in CIELAB an
 
 | Finish | Shift ΔL\* · Δa\* · Δb\* | Surface | Source |
 | --- | --- | --- | --- |
-| Aged | −4.0 · +2.0 · +11.5 | unchanged | alder veneer, 5 months indoors behind window glass (Univ. Brașov) |
+| Aged | −4.0 · +2.0 · +11.5 | unchanged | alder veneer, 5 months indoors behind window glass |
 | Oiled | −7.7 · +4.2 · +7.1 | roughness × 0.6 | light wood (guatambú), mean of 4 vegetable oils |
-| Lacquered | −7.1 · +5.5 · +8.1 | glossy Coat layer | spruce with 2K polyurethane lacquer (Polymers 2023) against raw spruce (J. Wood Sci. 2021) |
+| Lacquered | −7.1 · +5.5 · +8.1 | glossy Coat layer | spruce with 2K polyurethane lacquer against untreated spruce from another study |
 
-The shifts were measured on light woods, which matches all presets (L\* 74–87). The shift is the same
-for every species, because data for every combination of species and finish are not available.
-The lacquer values come from two different studies, so they are only approximate.
+The shift is the same for every species, because data for every combination of species and finish are not available.
+The lacquer shift comes from comparing two different studies, so it is only a rough estimate and probably larger than the real one.
 
-![Finishes](docs/finishes.png)
+![Finishes](finishes.png)
 
 *Preset Spruce, from the left: Raw, Aged, Oiled and Lacquered.*
 
@@ -519,31 +491,146 @@ The size of a knot comes from Death Year and Ring Ratio together, so it is harde
 Every knot is a node group, so dozens of knots slow down the compilation of the shader.
 
 **Colors and finishes.** The colors come from different studies and instruments, only the means are measured,
-and the contrast between earlywood and latewood is an estimate. The finish shift is the same for all species
+and the contrast between earlywood and latewood is an estimate. The color source for beech could not be verified. The finish shift is the same for all species
 and was measured on other species (alder, guatambú). The look depends on the view transform;
 the presets are calibrated with Standard.
 
-**Surface.** The fibers change only the color and the bump. The material has no anisotropic sheen along the fibers.
+**Surface.** The fibers change only the color. The material has no anisotropic sheen along the fibers.
 
 
-### References
+
+---
+
+## Programmer documentation
+
+### Development environment
+
+The add-on is written in Python on top of the Blender API (`bpy`) and tested in Blender 5.2. During development it ran
+from VS Code with the Blender Development extension: after saving a file, **Blender: Reload Addons** reloads the add-on
+without restarting Blender. The add-on has no dependencies outside Blender.
+
+### Structure
+
+| File | Contents |
+| --- | --- |
+| `procedural_wood/__init__.py` | Parameters, the **Create Wood** operator, the N panel, presets, registration |
+| `procedural_wood/nodes.py` | Building the shader node tree, step by step as in the theory |
+| `procedural_wood/data.py` | Data with sources: presets, ring profiles, finishes |
+| `procedural_wood/blender_manifest.toml` | Name, version and license of the add-on for Blender |
+
+### How the code works
+
+Python computes nothing per pixel. It only **builds a tree of shader nodes**, which Blender evaluates while rendering.
+Every step of the model is one function. It takes the sockets of the previous step and returns the sockets
+for the next one, so the steps chain together:
+
+```python
+def build_material(name, s):
+    material = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    nt = material.node_tree
+    nt.nodes.clear()                                   # the material is always rebuilt from scratch
+
+    pos = build_coordinates(nt, s)                     # 1. coordinates and lobes → P
+    t_stem = build_time_field(nt, pos, s)              # 2. time field (Peachey) → t_stem
+
+    knots = generate_knots(s)                          # 7. knots (Larsson): random parameters in Python
+    result = build_knots(nt, pos, t_stem, knots, s.density, name)
+    t_hard, offset, masks = merge_knots(nt, t_stem, result)
+    t_min = m(nt, 'MINIMUM', t_stem, t_hard, 21.2, 0.3)
+    t = m(nt, 'ADD', t_min, offset, 22, 0.3, "t")      # final t
+
+    profile, grain = build_rings(nt, pos, t, s)        # 3.–4. ring profile and fibers
+    color = build_color(nt, grain, t, masks, s)        # 5. color
+    build_surface(nt, color, profile, masks, s)        # 6. surface
+    return material
+```
+
+The numbers in the comments match the steps in the theory. Without knots, `merge_knots` returns `t_stem`
+and a zero offset, so the rest of the tree stays the same.
+
+**Helpers.** `add_node()` creates a node and places it on a grid, so the tree stays readable in the editor.
+`m()` and `vm()` create a Math or Vector Math node in one line. `hex_color()` and the conversions
+`linear_to_lab()` / `lab_to_linear()` compute colors and finish shifts in CIELAB.
+
+**Knots** are node groups (`build_knot_group`), one per knot, named after the material, so two materials
+do not overwrite each other's knots. Their random parameters are generated by `generate_knots()`
+in Python from a seed, so the same seed gives the same knots.
+
+**Noise seeds.** Blender's noise nodes have no seed. `add_noise_seed()` therefore adds constant × seed
+to the noise input, which moves the noise to another region while its scale stays the same.
+
+### Parameters and UI
+
+All parameters are defined once in the `WoodProps` class. Both the operator `WOOD_OT_create`
+(parameters in the F9 panel) and `WoodSettings`, stored on the material as `material.wood`, inherit from it.
+This is why a material can be reopened with the same settings at any time: `invoke()` loads the stored values
+and `execute()` builds the material and stores the values back.
+
+Choosing a preset calls `apply_preset()`: it resets the parameters to their defaults (except the seeds and the finish)
+and sets the values from `data.PRESETS`. **A new preset** is one more entry in `PRESETS`; the UI menu builds itself.
+
+---
+
+## Use of AI
+
+During the work I used the AI assistant Claude (Anthropic) for these parts:
+
+- **Research:** finding and comparing known algorithms for procedural wood.
+- **Preset calibration:** the AI found studies and values for the species, site and finish presets,
+  computed the colors, simulated them in Python and calibrated them with real renders (see [Color calibration](#color-calibration)).
+  The file `data.py` with these values was created by the AI, and I checked the results.
+- **Look of the dead knots:** the final colors and the irregular outline were adjusted by the AI.
+- **Documentation:** the AI drafted the text of this README from my notes, and I then edited it.
+
+---
+
+## References
 
 - Peachey, D. R. (1985). Solid texturing of complex surfaces. *Computer Graphics (SIGGRAPH '85)*, 19(3).
 - Larsson, M., Ijiri, T., Yoshida, H., Huber, J. A. J., Fredriksson, M., Broman, O., Igarashi, T. (2022).
   Procedural texturing of solid wood with knots. *ACM Transactions on Graphics*, 41(4).
 - Wayward Art Company. *Procedural Wood Material in Blender*. YouTube. https://www.youtube.com/watch?v=NPiK25I07TE
-- Czajka, Fabisiak (2016). Ring width of spruce, pine and larch in one stand.
-- J. Wood Sci. (2021). Color of spruce veneer (control samples, Table 3).
-- Dinulică et al. (2026). *Forests* 17:472. Color of fir.
-- Grekin, M. (2007). *Wood and Fiber Science* 39(2). Color of pine sapwood and heartwood.
-- Gierlinger, N. et al. (2004). *Trees* 18:102. Color of European larch heartwood.
-- Dzurenda, L. (2018). *Drewno* 61(202). Color of Norway maple.
-- Dinulică et al. (2015). Resonance spruce.
-- Michalec et al. (2020). Spruce from mountain and lowland stands.
-- Silva Fennica 439. Spruce on fertilized plantations.
-- Prietzkof et al. (2014). Pine in northern Sweden.
-- Fabisiak et al. (2021). Dominant and suppressed pine.
-- Polymers (2023), 15, 747. Spruce with 2K polyurethane lacquer.
-- Univ. Brașov. Color change of alder veneer behind window glass.
-- agro.icm.edu.pl. Color change of guatambú after vegetable oils.
-<!-- TODO: complete the full titles and authors of the short entries above -->
+
+### Preset sources
+
+The studies and values for the presets were found by the AI assistant Claude and taken over into the presets by the author.
+
+- Czajka, M., Fabisiak, E. (2016). Radial variation of macrostructural parameters and density of wood in dominant trees
+  of coniferous species. *Drewno* 59(197), 180–187. https://doi.org/10.12841/wood.1644-3985.C21.17
+  (ring width of spruce, pine and larch in one stand, Table 1)
+- Cencin, A., Zanetti, M., Urso, T., Crivellaro, A. (2021). Effects of an innovative densification process on mechanical
+  and physical properties of beech and Norway spruce veneers. *Journal of Wood Science* 67, 15.
+  https://doi.org/10.1186/s10086-021-01948-w (color of spruce, control samples, Table 3)
+- Dinulică, F., Stanciu, M. D., Manea Salca, E.-A. (2026). The color of wood related to its structure in silver fir trees
+  from old-growth Carpathian forests. *Forests* 17(4), 472. https://doi.org/10.3390/f17040472
+  (color of fir, normal wood, midpoint of the interquartile range, Table 3)
+- Grekin, M. (2007). Color and color uniformity variation of Scots pine wood in the air-dry condition.
+  *Wood and Fiber Science* 39(2), 279–290. (color of pine sapwood and heartwood)
+- Gierlinger, N., Jacques, D., Grabner, M., Wimmer, R., Schwanninger, M., Rozenberg, P., Pâques, L. E. (2004).
+  Colour of larch heartwood and relationships to extractives and brown-rot decay resistance. *Trees* 18(1), 102–108.
+  https://doi.org/10.1007/s00468-003-0290-y (color of larch heartwood, measured on wood powder, Table 2)
+- Dzurenda, L. (2018). Hues of *Acer platanoides* L. resulting from processes of thermal treatment with saturated steam.
+  *Drewno* 61(202). https://doi.org/10.12841/wood.1644-3985.241.11 (color of Norway maple, planed surface)
+- Hrčková, M., Koleda, P., Koleda, P. (2020). Measuring and analysis colour of birch wood in digital picture.
+  *Management Systems in Production Engineering* 28(3), 162–167. https://doi.org/10.2478/mspe-2020-0024
+  (color of birch, measured from a digital photo, Table 5)
+- Dinulică, F., Albu, C. T., Borz, S. A., Vasilescu, M. M., Petritan, I. C. (2015). Specific structural indexes for
+  resonance Norway spruce wood used for violin manufacturing. *BioResources* 10(4), 7525–7543. (resonance spruce, Table 5)
+- Michalec, K., Wąsik, R., Barszcz, A., Sowa, J. M. (2020). The effect of stand origin on the wood structure of Norway spruce.
+  *Drewno* 63(206). https://doi.org/10.12841/wood.1644-3985.256.01 (mountain and lowland spruce, medians from Table 1)
+- Lundgren, C. (2004). Microfibril angle and density patterns of fertilized and irrigated Norway spruce.
+  *Silva Fennica* 38(1), 107–117. https://doi.org/10.14214/sf.439 (fertilized spruce)
+- Pritzkow, C., Heinrich, I., Grudd, H., Helle, G. (2014). Relationship between wood anatomy, tree-ring widths and wood
+  density of *Pinus sylvestris* L. and climate at high latitudes in northern Sweden. *Dendrochronologia* 32(4), 295–302.
+  https://doi.org/10.1016/j.dendro.2014.07.003 (pine from northern Sweden)
+- Fabisiak, E., Fabisiak, B. (2021). Relationship of tracheid length, annual ring width, and wood density in Scots pine
+  (*Pinus sylvestris* L.) trees from different social classes of tree position in the stand. *BioResources* 16(4), 7492–7508.
+  (dominant and suppressed pine, Tables 1–2)
+- Salca, E., Cismaru, I. (2010). Research upon alder veneers under visible light influence. *Bulletin of the Transilvania
+  University of Brașov, Series II* 3(52). (finish Aged, Table 1)
+- Ayata, Ü. (2024). Change in wood color due to the use of waste vegetable oils. *Drewno* 67(213), 00020.
+  https://doi.org/10.53502/wood-189868 (finish Oiled, Tables 5–7)
+- Kúdela, J., Sikora, A., Gondáš, L. (2023). Wood surface finishing with transparent lacquers intended for indoor use,
+  and the colour resistance of these surfaces during accelerated aging. *Polymers* 15(3), 747.
+  https://doi.org/10.3390/polym15030747 (finish Lacquered, Table 3)
+
