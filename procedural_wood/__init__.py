@@ -9,16 +9,6 @@ import bpy
 from .data import FINISHES, RING_PROFILES, PRESETS
 from .nodes import build_material, hex_color
 
-bl_info = {
-    "name": "Procedural Wood",
-    "author": "Zdeněk Galuška",
-    "version": (1, 0, 0),
-    "blender": (4, 2, 0),
-    "location": "View3D > Sidebar > Wood",
-    "description": "Procedural wood material (annual rings, knots, species presets)",
-    "category": "Material",
-}
-
 
 # -----------------------------------------------------------------------------
 #  Parameters: one definition for the operator (F9) and for storage on the material

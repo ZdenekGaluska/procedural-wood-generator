@@ -29,7 +29,8 @@ Dokumentace má tři části:
 
 ### Instalace
 
-1. Zabalte složku `procedural_wood_generator` do zipu (celou složku, se souborem `__init__.py` uvnitř).
+1. Zabalte do zipu složku `procedural_wood` z tohoto repozitáře (celou složku, se souborem `__init__.py` uvnitř).
+   Zbytek repozitáře (README, `docs/`) do zipu nepatří.
 2. V Blenderu otevřete **Edit → Preferences**.
 
    ![Menu Edit s položkou Preferences](docs/preferences.png)

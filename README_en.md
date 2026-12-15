@@ -30,7 +30,8 @@ The documentation has three parts:
 
 ### Installation
 
-1. Zip the `procedural_wood_generator` folder (the folder itself, with `__init__.py` inside).
+1. Zip the `procedural_wood` folder of this repository (the folder itself, with `__init__.py` inside).
+   The rest of the repository (README, `docs/`) does not belong in the zip.
 2. In Blender open **Edit → Preferences**.
 
    ![Edit menu with Preferences](docs/preferences.png)
