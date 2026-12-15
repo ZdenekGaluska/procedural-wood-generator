@@ -16,6 +16,8 @@ The documentation has three parts:
 
 ![Procedural wood on the default cube](docs/default_wood.png)
 
+*Default values of the add-on, stylized. They do not match any particular species.*
+
 ---
 
 ## User documentation
@@ -239,7 +241,8 @@ The model is based on these sources:
 - **Larsson et al. (2022)**: knots as a separate time field of the branch, joined with the field of the trunk
   by a smooth minimum, including dead knots.
 - **[Procedural Wood Material in Blender](https://www.youtube.com/watch?v=NPiK25I07TE)** (Wayward Art Company, YouTube):
-  the way the fibers are mixed into the rings.
+  the way the fibers are mixed into the rings and the idea of a dark line around a dead knot, which suggests
+  a gap between the knot and the surrounding wood.
 
 ### Terms
 
@@ -253,6 +256,11 @@ The model is based on these sources:
   and it is darker with a dark outline.
 - **End grain and side grain**: a cut across the trunk axis shows circles of rings, a cut along the axis shows
   stripes. An oblique cut shows arches, called **cathedrals**.
+
+![Pith inside and outside the board](docs/center_location.png)
+
+*Left: pith inside the board (straight stripes). Right: pith far outside the board (cathedrals).
+Stylized custom values, they do not match any particular species.*
 - **Time field** $`t`$: a number that tells for every point when the wood there grew. The whole part of $`t`$ is
   the number of the year, the fractional part tells where inside that year the point lies.
 
@@ -287,6 +295,15 @@ so groups of wider and narrower years appear. Subtracting 0.5 centers the noise 
 For $`t`$ to keep growing with the radius, roughly $`s \cdot \text{Scale} < d`$ has to hold.
 Otherwise neighboring rings merge.
 
+The resulting number $`t`$ is split into two parts. For example, $`t = 12.85`$ means **year 12**
+and a point that lies **85 % into that year**. The whole part tells which ring it is (used by the random shade of the year),
+the fractional part 0–1 tells where inside the year the point lies (the ring profile is made from it). With Latewood 0.2,
+phase 0–0.8 is earlywood and 0.8–1 is latewood. How sharp the transition between them is depends on the profile (see the next step).
+
+![Phase of the year](docs/peachey_steps.png)
+
+*Phase of the year (fractional part of $`t`$) shown in grayscale on the end grain. Every jump from white to black is the border between two years.*
+
 #### 3. Ring profile
 
 The fractional part of $`t`$ is the **phase of the year**: 0 is the start of the year (earlywood),
@@ -305,6 +322,10 @@ The fibers are a fine 3D noise stretched strongly along the trunk axis (its Z in
 On the sides they form thin streaks, on the end grain dots. They are mixed into the profile
 with the Linear Light mode before the color is applied. This shifts the value of the profile,
 so a fiber takes the color of a neighboring part of the year.
+
+![Fiber detail](docs/fibers_detail.png)
+
+*Detail of the fibers on the side of a board.*
 
 #### 5. Color
 
@@ -353,7 +374,7 @@ t = \min(t_{stem}, t_{knot,1}, \dots, t_{knot,n}) + \sum_i f_i\,\big(\operatorna
 ```
 
 The color of a knot is controlled by three masks: the whole knot, the dead knot and the dark outline
-of the dead knot. With more knots, the masks are joined by maximum.
+of the dead knot. The outline suggests the gap (bark) between a dead knot and the stem wood that only grew around it. With more knots, the masks are joined by maximum.
 
 **Placement of the knots** is generated in Python from a seed, so the same seed gives the same knots.
 The height range is split into equal slots and every knot gets a random position inside its slot.
@@ -417,6 +438,12 @@ The presets keep a readable contrast between earlywood and latewood in exchange 
 - **Larch** is the darkest and reddest of the three (lowest L\*, highest a\*) and has the largest difference
   in roughness between earlywood and latewood, because its latewood is very dense.
 
+![Species presets from the side](docs/presets_species_side_view.png)
+
+![Species presets from the top](docs/presets_species_top_view.png)
+
+*From the left: Spruce, Fir, Pine Sap and Larch, finish Raw. From the top in the same order (row by row).*
+
 The colors are measured; the profile, density and roughness come from the anatomy of the species and from photos.
 The other species are set up the same way.
 
@@ -439,6 +466,12 @@ The ratios between the presets match reality, even though the rings are shown ab
 | Pine Dominant | 3.44 mm | 30 % | 22 | less regular | Fabisiak et al. 2021 |
 | Pine Suppressed | 1.54 mm | 44.5 % | 49 | | Fabisiak et al. 2021 |
 
+![Site presets from the side](docs/presets_sites_side_view.png)
+
+![Site presets from the top](docs/presets_sites_top_view.png)
+
+*From the left: Spruce Resonance, Spruce Mountain, Spruce Lowland and Spruce Fertilized, finish Raw. From the top in the same order (row by row).*
+
 The most interesting pair are the two pines from the same stand. The suppressed tree grows slowly,
 has narrow rings and almost half of every ring is latewood. In the rendered material it came out noticeably
 darker than the dominant tree (mean lightness L\* 82.9 against 85.6), even though both have the same colors.
@@ -458,12 +491,15 @@ The shifts were measured on light woods, which matches all presets (L\* 74–87)
 for every species, because data for every combination of species and finish are not available.
 The lacquer values come from two different studies, so they are only approximate.
 
-### Limitations and possible extensions
+![Finishes](docs/finishes.png)
 
-**Species.** The model creates rings, fibers and knots, which fits conifers well. Diffuse-porous hardwoods
-(maple, beech, birch) are imitated by a low contrast and a matching color. Ring-porous species (oak, ash, elm)
-need pores and rays, which the model does not have. Without rays, beech looks like maple of a different color.
-Special figures (bird's-eye, curly, burl) are not supported.
+*Preset Spruce, from the left: Raw, Aged, Oiled and Lacquered.*
+
+### Limitations
+
+**Species.** The model was designed after pine, so it fits conifers with distinct rings best
+(pine, spruce, larch, fir). Diffuse-porous hardwoods (maple, beech, birch) are only imitated by a low contrast
+and a matching color. Ring-porous species (oak, ash, elm) need pores and rays, which the model does not have.
 
 **Scale.** Density counts rings per unit of the object coordinates, but the presets are magnified about ten times
 for readability (about 11× for spruce and 13× for pine). Values of 26–36 give rings about 3 cm wide on an object
@@ -488,14 +524,6 @@ the presets are calibrated with Standard.
 
 **Surface.** The fibers change only the color and the bump. The material has no anisotropic sheen along the fibers.
 
-**Possible extensions:**
-
-1. Pores as a second noise stretched along the axis, only in the earlywood part of the year, and rays as radial stripes. This would open oak and ash.
-2. Heartwood and sapwood in one trunk, based on $`t`$.
-3. Juvenile wood: wider rings near the pith.
-4. Whorls: several knots at the same height.
-5. An Age parameter: a given age with Density computed from the size of the object.
-6. A continuous parameter for the shape of the transition instead of three profiles.
 
 ### References
 

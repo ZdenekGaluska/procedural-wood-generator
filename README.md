@@ -15,6 +15,8 @@ Dokumentace má tři části:
 
 ![Procedurální dřevo na výchozí krychli](docs/default_wood.png)
 
+*Výchozí hodnoty addonu, stylizované. Neodpovídají žádné konkrétní dřevině.*
+
 ---
 
 ## Uživatelská dokumentace
@@ -236,7 +238,8 @@ Model vychází z těchto zdrojů:
 - **Larsson a kol. (2022)**: suky jako vlastní časové pole větve, které se s polem kmene spojí
   hladkým minimem, včetně mrtvých suků.
 - **[Procedural Wood Material in Blender](https://www.youtube.com/watch?v=NPiK25I07TE)** (Wayward Art Company, YouTube):
-  způsob míchání vláken do letokruhů.
+  způsob míchání vláken do letokruhů a nápad tmavé linky kolem mrtvého suku, která naznačuje mezeru mezi sukem
+  a okolním dřevem.
 
 ### Pojmy
 
@@ -249,6 +252,11 @@ Model vychází z těchto zdrojů:
   která odumřela: kmen ji jen obrůstá a suk je tmavší s tmavým obrysem.
 - **Čelo a bok**: řez napříč osou kmene ukazuje kružnice letokruhů, řez podél osy pruhy.
   Šikmý řez ukazuje oblouky, tzv. **katedrály**.
+
+![Dřeň uvnitř prkna a mimo prkno](docs/center_location.png)
+
+*Vlevo dřeň uvnitř prkna (rovné pruhy), vpravo dřeň daleko mimo prkno (katedrály).
+Stylizované vlastní hodnoty, neodpovídají žádné konkrétní dřevině.*
 - **Časové pole** $`t`$: číslo, které pro každý bod říká, kdy v něm dřevo narostlo. Celá část $`t`$ je
   číslo roku, desetinná část říká, kde uvnitř roku bod leží.
 
@@ -283,6 +291,15 @@ takže vznikají skupiny širších a užších let. Odečtení 0,5 vycentruje �
 Aby $`t`$ s poloměrem stále rostlo, musí platit přibližně $`s \cdot \text{Scale} < d`$.
 Jinak se sousední letokruhy slévají.
 
+Výsledné číslo $`t`$ se rozdělí na dvě části. Například $`t = 12{,}85`$ znamená **12. rok**
+a místo, které leží v **85 % tohoto roku**. Celá část určuje, o který letokruh jde (používá ji náhodný odstín roku),
+desetinná část 0–1 určuje, kde uvnitř roku bod leží (z ní vzniká profil letokruhu). Při Latewood 0,2 je
+fáze 0–0,8 jarní dřevo a 0,8–1 letní dřevo. Jak ostrý je přechod mezi nimi, určuje profil (viz další krok).
+
+![Fáze roku](docs/peachey_steps.png)
+
+*Fáze roku (desetinná část $`t`$) zobrazená v odstínech šedi, pohled na čelo. Každý roční skok z bílé do černé je hranice mezi dvěma roky.*
+
 #### 3. Profil letokruhu
 
 Desetinná část $`t`$ je **fáze roku**: 0 je začátek roku (jarní dřevo), 1 jeho konec (letní dřevo).
@@ -299,6 +316,10 @@ Tvar přechodu zůstane stejný.
 Vlákna jsou jemný 3D šum silně roztažený podél osy kmene (jeho vstup Z se násobí 0,02).
 Na bocích tvoří tenké proužky, na čele tečky. Do profilu se míchají režimem Linear Light,
 ještě než se použije barva. Tím se posune hodnota profilu, takže vlákno převezme barvu sousední části roku.
+
+![Detail vláken](docs/fibers_detail.png)
+
+*Detail vláken na boku prkna.*
 
 #### 5. Barva
 
@@ -344,7 +365,8 @@ a vznikne typický „motýlí“ vzor.
 t = \min(t_{kmen}, t_{suk,1}, \dots, t_{suk,n}) + \sum_i f_i\,\big(\operatorname{smin}_i - \min_i\big)
 ```
 
-Barvu suku řídí tři masky: celý suk, mrtvý suk a tmavý obrys mrtvého suku.
+Barvu suku řídí tři masky: celý suk, mrtvý suk a tmavý obrys mrtvého suku. Obrys naznačuje mezeru
+(kůru) mezi mrtvým sukem a dřevem kmene, které suk jen obrostlo.
 U více suků se masky spojí maximem.
 
 **Rozmístění suků** generuje Python ze seedu, takže stejný seed dává stejné suky.
@@ -409,6 +431,12 @@ Presety drží čitelný kontrast mezi jarním a letním dřevem výměnou za tu
 - **Modřín** je z těch tří nejtmavší a nejčervenější (nejnižší L\*, nejvyšší a\*) a má největší rozdíl
   drsnosti mezi jarním a letním dřevem, protože jeho letní dřevo je velmi husté.
 
+![Presety dřevin z boku](docs/presets_species_side_view.png)
+
+![Presety dřevin shora](docs/presets_species_top_view.png)
+
+*Zleva Spruce, Fir, Pine Sap a Larch, úprava Raw. Shora ve stejném pořadí (po řádcích).*
+
 Barvy jsou změřené, profil, hustota a drsnost vycházejí z anatomie dřevin a z fotografií.
 Ostatní dřeviny jsou nastavené stejným postupem.
 
@@ -431,6 +459,12 @@ Poměry mezi presety odpovídají skutečnosti, i když jsou letokruhy kvůli č
 | Pine Dominant | 3,44 mm | 30 % | 22 | méně pravidelné | Fabisiak a kol. 2021 |
 | Pine Suppressed | 1,54 mm | 44,5 % | 49 | | Fabisiak a kol. 2021 |
 
+![Presety stanovišť z boku](docs/presets_sites_side_view.png)
+
+![Presety stanovišť shora](docs/presets_sites_top_view.png)
+
+*Zleva Spruce Resonance, Spruce Mountain, Spruce Lowland a Spruce Fertilized, úprava Raw. Shora ve stejném pořadí (po řádcích).*
+
 Nejzajímavější je dvojice borovic ze stejného porostu. Potlačený strom roste pomalu,
 má úzké letokruhy a téměř polovinu každého letokruhu tvoří letní dřevo. Ve vyrenderovaném materiálu vyšel
 znatelně tmavší než dominantní strom (průměrná světlost L\* 82,9 proti 85,6), i když oba mají stejné barvy.
@@ -450,12 +484,15 @@ Posuny byly změřené na světlých dřevech, což odpovídá všem presetům (
 pro všechny dřeviny, protože data pro každou kombinaci dřeviny a úpravy nejsou k dispozici.
 Hodnoty laku pocházejí ze dvou různých studií, takže jsou jen přibližné.
 
-### Limitace a možná rozšíření
+![Povrchové úpravy](docs/finishes.png)
 
-**Dřeviny.** Model vytváří letokruhy, vlákna a suky, což dobře odpovídá jehličnanům. Roztroušeně pórovité listnáče
-(javor, buk, bříza) napodobuje nízkým kontrastem a odpovídající barvou. Kruhovitě pórovité dřeviny (dub, jasan, jilm)
-potřebují póry a dřeňové paprsky, které model nemá. Bez paprsků vypadá buk jako javor jiné barvy.
-Speciální kresby (ptačí očko, flammy, kořenice) model neumí.
+*Preset Spruce, zleva Raw, Aged, Oiled a Lacquered.*
+
+### Limitace
+
+**Dřeviny.** Model byl navržený podle borovice, takže nejlépe odpovídá jehličnanům s výraznými letokruhy
+(borovice, smrk, modřín, jedle). Roztroušeně pórovité listnáče (javor, buk, bříza) jen napodobuje nízkým kontrastem
+a odpovídající barvou. Kruhovitě pórovité dřeviny (dub, jasan, jilm) potřebují póry a dřeňové paprsky, které model nemá.
 
 **Měřítko.** Density počítá letokruhy na jednotku souřadnic objektu, presety jsou ale kvůli čitelnosti zvětšené
 asi desetkrát (u smrku asi 11×, u borovice 13×). Hodnoty 26–36 dávají na objektu modelovaném v metrech letokruhy
@@ -480,14 +517,6 @@ presety jsou kalibrované ve Standard.
 
 **Povrch.** Vlákna mění jen barvu a reliéf. Materiál nemá anizotropní lesk podél vláken.
 
-**Možná rozšíření:**
-
-1. Póry jako druhý šum roztažený podél osy, jen v jarní části roku, a paprsky jako radiální pruhy. Otevřelo by to dub a jasan.
-2. Jádro a běl v jednom kmeni podle hodnoty $`t`$.
-3. Juvenilní dřevo: širší letokruhy u dřeně.
-4. Přesleny: několik suků ve stejné výšce.
-5. Parametr Age: zadané stáří a Density dopočítaná z rozměru objektu.
-6. Spojitý parametr tvaru přechodu místo tří profilů.
 
 ### Zdroje
 

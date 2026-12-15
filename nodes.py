@@ -264,18 +264,28 @@ def power_smooth_min(nt, a, b, k, density, col, row):
     return m(nt, 'MULTIPLY', power_out, density, col + 4.2, row + 0.25)
 
 
-def build_knot_masks(nt, t_stem, b, after_dead, col, row):
+def build_knot_masks(nt, t_stem, b, after_dead, branch_pos, col, row):
     """Masks of one knot (0..1) for color and roughness."""
     diff = m(nt, 'SUBTRACT', t_stem, b, col, row)                       # > 0 inside the knot
 
     mask_knot = map_range(nt, diff, -1.0, 1.0, 0.0, 0.35, col + 0.8, row, "mask knot")
-    is_dead = map_range(nt, after_dead, 0.0, 2.0, 0.0, 1.0, col + 0.8, row + 0.75, "is dead")
+    is_dead = map_range(nt, after_dead, 0.0, 5.0, 0.0, 1.0, col + 0.8, row + 0.75, "is dead")
     mask_dead = m(nt, 'MULTIPLY', mask_knot, is_dead, col + 1.6, row + 0.3, "mask dead")
 
     # Outline: thin band where the stem and the knot meet (|t_stem − b| ≈ 0), only for a dead knot.
+    # Bark ring of a dead knot is irregular: its width follows a noise around the branch
+    # and drops to zero in places, so the ring is broken.
     distance = m(nt, 'ABSOLUTE', diff, None, col + 0.8, row + 1.5)
-    band = map_range(nt, distance, 0.0, 0.6, 1.0, 0.0, col + 1.6, row + 1.5)
-    mask_outline = m(nt, 'MULTIPLY', band, is_dead, col + 2.4, row + 1.1, "mask outline")
+    bark_noise = add_node(nt, "ShaderNodeTexNoise", col + 0.8, row + 2.2)
+    bark_noise.inputs["Scale"].default_value = 6.0
+    bark_noise.inputs["Detail"].default_value = 3.0
+    nt.links.new(branch_pos, bark_noise.inputs["Vector"])
+    width = map_range(nt, bark_noise.outputs["Factor"], 0.35, 0.7, 0.0, 0.9, col + 1.6, row + 2.2, "bark width")
+    safe_width = m(nt, 'MAXIMUM', width, 0.001, col + 2.4, row + 2.2)
+    ratio = m(nt, 'DIVIDE', distance, safe_width, col + 2.4, row + 1.5)
+    band = m(nt, 'SUBTRACT', 1.0, ratio, col + 3.2, row + 1.5)
+    band = m(nt, 'MAXIMUM', band, 0.0, col + 4.0, row + 1.5)
+    mask_outline = m(nt, 'MULTIPLY', band, is_dead, col + 4.8, row + 1.1, "mask outline")
 
     return mask_knot, mask_dead, mask_outline
 
@@ -325,7 +335,7 @@ def build_knot(nt, pos, t_stem, knot, density, row):
     blend = map_range(nt, after_dead, 0.0, 15.0, 1.0, -1.5, 20.8, r + 0.5, "knot blend")
     offset = m(nt, 'MULTIPLY', rounding, blend, 21.6, r, "offset")
 
-    masks = build_knot_masks(nt, t_stem, t_knot2, after_dead, 15.0, r + 2.2)
+    masks = build_knot_masks(nt, t_stem, t_knot2, after_dead, mapping.outputs["Vector"], 15.0, r + 2.2)
     return t_knot2, offset, masks
 
 OUTPUTS = ("t_hard", "offset", "mask_knot", "mask_dead", "mask_edge")
@@ -459,10 +469,17 @@ def build_rings(nt, pos, t, s):
 #  5. Color: wood color × random per year
 # -----------------------------------------------------------------------------
 
+def shifted(rgb, dL, da, db):
+    """Linear RGB color moved in L*a*b*."""
+    lab = linear_to_lab(rgb[:3])
+    return (*lab_to_linear((lab[0] + dL, lab[1] + da, lab[2] + db)), 1.0)
+
+
 def build_color(nt, grain, t, masks, s):
-    KNOT_COLOR = "#8A5428"
-    DEAD_COLOR = "#5C3518"
-    OUTLINE_COLOR = "#24140A"
+    # Knot colors come from the latewood color of the preset, so they fit every species.
+    # Live knot: a bit darker and redder. Dead knot: the wood is multiplied by a dark warm tint,
+    # so its own rings stay visible. Bark ring: very dark.
+    DEAD_TINT = (0.42, 0.33, 0.25, 1.0)
 
     wood_color = add_node(nt, "ShaderNodeValToRGB", 25.7, 0)
     wood_color.label = "Wood Color"
@@ -496,12 +513,17 @@ def build_color(nt, grain, t, masks, s):
 
     # Knots: knot color → darker dead knot → dark outline (each one over the previous).
     mask_knot, mask_dead, mask_outline = masks
-    knot_color = finished(hex_color(KNOT_COLOR), s.finish)
-    dead_color = finished(hex_color(DEAD_COLOR), s.finish)
-    outline_color = finished(hex_color(OUTLINE_COLOR), s.finish)
+    knot_color = finished(shifted(s.color_dark, -8.0, 4.0, 2.0), s.finish)
+    outline_color = finished(shifted(s.color_dark, -48.0, 2.0, -4.0), s.finish)
     out = mix_color(nt, color.outputs["Color"], knot_color, mask_knot, 27.7, 0, "knot color")
-    out = mix_color(nt, out, dead_color, mask_dead, 27.7, 0.6, "dead color")
-    out = mix_color(nt, out, outline_color, mask_outline, 27.7, 1.2, "outline color")
+    # Tint = inside of the knot (sharp, mask_knot is 0.175 on its border) × how dead it is (soft).
+    inside = map_range(nt, mask_knot, 0.175, 0.25, 0.0, 1.0, 26.8, 0.4, "knot inside")
+    safe_knot = m(nt, 'MAXIMUM', mask_knot, 0.001, 26.8, 0.8)
+    deadness = m(nt, 'DIVIDE', mask_dead, safe_knot, 26.8, 1.0, "deadness")
+    dead_factor = m(nt, 'MULTIPLY', inside, deadness, 27.2, 0.6, "dead factor")
+    dead = mix_color(nt, out, DEAD_TINT, dead_factor, 27.7, 0.6, "dead color")
+    dead.node.blend_type = 'MULTIPLY'
+    out = mix_color(nt, dead, outline_color, mask_outline, 27.7, 1.2, "outline color")
     return out
 
 
