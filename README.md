@@ -6,7 +6,7 @@ and 15 presets for different species and growing conditions.
 The material is a **3D solid texture**: the object behaves as if it was carved out of one tree trunk.
 The grain continues across edges without any UV map, the end grain shows rings and the sides show stripes and arches.
 
-[![Add-on demo (video)](docs/demo_preview.png)](docs/procedural_wood_demo.mp4)
+[![Add-on demo (video)](docs/images/demo_preview.png)](docs/procedural_wood_demo.mp4)
 
 *Demo, 76 s (click to open the video). Music: Elektronomia – Sky High [NCS Release].*
 
@@ -20,19 +20,19 @@ This is the short version. Full documentation: [English](docs/documentation_en.m
 
 ## Gallery
 
-![Species presets](docs/presets_species_side_view.png)
+![Species presets](docs/images/presets_species_side_view.png)
 
 *Different species: Spruce, Fir, Pine Sap and Larch.*
 
-![Growth site presets](docs/presets_sites_side_view.png)
+![Growth site presets](docs/images/presets_sites_side_view.png)
 
 *One species, different growing conditions: resonance, mountain, lowland and fertilized spruce.*
 
-![Knots](docs/knot_distance.png)
+![Knots](docs/images/knot_distance.png)
 
 *The same knot cut at three distances from the center of the trunk: along the branch, as a live knot and as a dead knot.*
 
-![Finishes](docs/finishes.png)
+![Finishes](docs/images/finishes.png)
 
 *The same spruce as raw, aged, oiled and lacquered wood.*
 
@@ -65,7 +65,7 @@ not a color. Thanks to that I could add knots later without rewriting the rings.
 
 ## How it works
 
-![One year from black to white](docs/peachey_steps.png)
+![One year from black to white](docs/images/peachey_steps.png)
 
 *The core of the model: every ring goes from 0 (spring) to 1 (end of summer).*
 
@@ -108,7 +108,7 @@ Formulas and code structure are in the [full documentation](docs/documentation_e
 2. In Blender open **Edit → Preferences → Get Extensions**, click the arrow in the top right corner
    and choose **Install from Disk…**. Select the zip.
 
-   ![Install from Disk in Get Extensions](docs/install_addon.png)
+   ![Install from Disk in Get Extensions](docs/images/install_addon.png)
 
 3. Make sure the add-on is enabled in the **Installed** list.
 
@@ -119,7 +119,7 @@ Formulas and code structure are in the [full documentation](docs/documentation_e
 3. Open the **Create Wood** panel in the bottom left corner of the viewport (or press **F9**).
    Pick a **Preset** and change anything you like. Every change rebuilds the material immediately.
 
-![Create Wood panel](docs/ui_panel.png)
+![Create Wood panel](docs/images/ui_panel.png)
 
 ### Editing the material later
 
@@ -139,7 +139,7 @@ Imagine that the object is carved out of a trunk. The trunk axis is the **local 
 - **Board cut from the side of the trunk:** move the center of the rings outside the object with **Center Location**.
   The wide faces then show the typical arches.
 
-![Center of the trunk inside and outside the board](docs/center_location.png)
+![Center of the trunk inside and outside the board](docs/images/center_location.png)
 
 *Left: the center of the trunk is inside the board. Right: far outside of it.*
 

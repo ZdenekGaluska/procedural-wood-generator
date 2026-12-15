@@ -10,7 +10,7 @@ not from UV coordinates, so the grain continues across edges and every face show
 the cut it would have in a real piece of wood: rings on the end grain, stripes and
 "cathedrals" on the long sides.
 
-[![Addon demo (video)](demo_preview.png)](procedural_wood_demo.mp4)
+[![Addon demo (video)](images/demo_preview.png)](procedural_wood_demo.mp4)
 
 *Addon demo, 76 s (click to open the video): creating the material, presets, two independent materials, knots and moving the mesh in Edit Mode.
 Music: Elektronomia – Sky High [NCS Release].*
@@ -21,7 +21,7 @@ The documentation has three parts:
 2. [Theory](#theory): how real wood grows and the algorithms behind the material
 3. [Programmer documentation](#programmer-documentation): structure of the code
 
-![Procedural wood on the default cube](default_wood.png)
+![Procedural wood on the default cube](images/default_wood.png)
 
 *Default values of the add-on, stylized. They do not match any particular species.*
 
@@ -41,12 +41,12 @@ The documentation has three parts:
    The rest of the repository (README, `docs/`) does not belong in the zip.
 2. In Blender open **Edit → Preferences**.
 
-   ![Edit menu with Preferences](preferences.png)
+   ![Edit menu with Preferences](images/preferences.png)
 
 3. Go to **Get Extensions**, click the arrow in the top right corner and choose **Install from Disk…**.
    Select the zip.
 
-   ![Install from Disk in Get Extensions](install_addon.png)
+   ![Install from Disk in Get Extensions](images/install_addon.png)
 
 4. The add-on appears in the **Installed** list. Make sure it is enabled.
 
@@ -61,7 +61,7 @@ The add-on adds a **Wood** tab to the N panel (the sidebar of the 3D Viewport, s
    It contains all the parameters. Every change rebuilds the material immediately.
 5. Pick a species in **Preset**, then fine-tune anything you like.
 
-![Create Wood panel](ui_panel.png)
+![Create Wood panel](images/ui_panel.png)
 
 ### Editing the material later
 
@@ -266,7 +266,7 @@ The model is based on these sources:
 - **End grain and side grain**: a cut across the trunk axis shows circles of rings, a cut along the axis shows
   stripes. An oblique cut shows arches, called **cathedrals**.
 
-![Pith inside and outside the board](center_location.png)
+![Pith inside and outside the board](images/center_location.png)
 
 *Left: pith inside the board (straight stripes). Right: pith far outside the board (cathedrals).
 Stylized custom values, they do not match any particular species.*
@@ -309,7 +309,7 @@ and a point that lies **85 % into that year**. The whole part tells which ring i
 the fractional part 0–1 tells where inside the year the point lies (the ring profile is made from it). With Latewood 0.2,
 phase 0–0.8 is earlywood and 0.8–1 is latewood. How sharp the transition between them is depends on the profile (see the next step).
 
-![Phase of the year](peachey_steps.png)
+![Phase of the year](images/peachey_steps.png)
 
 *Phase of the year (fractional part of $`t`$) shown in grayscale on the end grain. Every jump from white to black is the border between two years.*
 
@@ -332,7 +332,7 @@ On the sides they form thin streaks, on the end grain dots. They are mixed into 
 with the Linear Light mode before the color is applied. This shifts the value of the profile,
 so a fiber takes the color of a neighboring part of the year.
 
-![Fiber detail](fibers_detail.png)
+![Fiber detail](images/fibers_detail.png)
 
 *Detail of the fibers on the side of a board.*
 
@@ -390,7 +390,7 @@ The height range is split into equal slots and every knot gets a random position
 The direction changes by the golden angle of 137.5° with a small random spread, so the knots point
 to different sides like branches of a real tree.
 
-![The same knot at three distances from the pith](knot_distance.png)
+![The same knot at three distances from the pith](images/knot_distance.png)
 
 *The same knot cut at three distances from the pith, from the closest (left) to the farthest (right):
 the knot cut along the branch, a live knot grown together with the rings, and a dead knot with a dark outline.
@@ -424,9 +424,9 @@ with real renders from Blender running as a Python module. Only the means are me
 and latewood is an estimate. For light woods such as pine, an exact color works against a readable grain, so the presets
 keep a readable contrast in exchange for a small difference from the measured mean.
 
-![Species presets from the side](presets_species_side_view.png)
+![Species presets from the side](images/presets_species_side_view.png)
 
-![Species presets from the top](presets_species_top_view.png)
+![Species presets from the top](images/presets_species_top_view.png)
 
 *From the left: Spruce, Fir, Pine Sap and Larch, finish Raw. From the top in the same order (row by row).*
 
@@ -441,9 +441,9 @@ has very narrow and regular rings, mountain spruce narrower than lowland spruce,
 rings, pine from northern Sweden narrow ones. Density is converted from the ring width, so the ratios between the presets
 match the measurements, even though the rings are shown about ten times wider for readability.
 
-![Site presets from the side](presets_sites_side_view.png)
+![Site presets from the side](images/presets_sites_side_view.png)
 
-![Site presets from the top](presets_sites_top_view.png)
+![Site presets from the top](images/presets_sites_top_view.png)
 
 *From the left: Spruce Resonance, Spruce Mountain, Spruce Lowland and Spruce Fertilized, finish Raw. From the top in the same order (row by row).*
 
@@ -464,7 +464,7 @@ A finish shifts all colors of the material by a measured difference in CIELAB an
 The shift is the same for every species, because data for every combination of species and finish are not available.
 The lacquer shift comes from comparing two different studies, so it is only a rough estimate and probably larger than the real one.
 
-![Finishes](finishes.png)
+![Finishes](images/finishes.png)
 
 *Preset Spruce, from the left: Raw, Aged, Oiled and Lacquered.*
 

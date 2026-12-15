@@ -9,7 +9,7 @@ Materiál je 3D solid textura. Počítá se z polohy bodu uvnitř objektu, takž
 přes hrany a každá stěna ukazuje řez, jaký by měla ve skutečném kusu dřeva: na čele letokruhy,
 na bocích pruhy a „katedrály“.
 
-[![Ukázka addonu (video)](demo_preview.png)](procedural_wood_demo.mp4)
+[![Ukázka addonu (video)](images/demo_preview.png)](procedural_wood_demo.mp4)
 
 *Ukázka addonu, 76 s (kliknutím se otevře video): vytvoření materiálu, presety, dva nezávislé materiály, suky a posun v Edit Mode.
 Hudba: Elektronomia – Sky High [NCS Release].*
@@ -20,7 +20,7 @@ Dokumentace má tři části:
 2. [Teoretická dokumentace](#teoretická-dokumentace): jak roste skutečné dřevo a algoritmy, ze kterých materiál vychází
 3. [Programátorská dokumentace](#programátorská-dokumentace): struktura kódu
 
-![Procedurální dřevo na výchozí krychli](default_wood.png)
+![Procedurální dřevo na výchozí krychli](images/default_wood.png)
 
 *Výchozí hodnoty addonu, stylizované. Neodpovídají žádné konkrétní dřevině.*
 
@@ -40,12 +40,12 @@ Dokumentace má tři části:
    Zbytek repozitáře (README, `docs/`) do zipu nepatří.
 2. V Blenderu otevřete **Edit → Preferences**.
 
-   ![Menu Edit s položkou Preferences](preferences.png)
+   ![Menu Edit s položkou Preferences](images/preferences.png)
 
 3. Přejděte na **Get Extensions**, klikněte na šipku v pravém horním rohu a zvolte **Install from Disk…**.
    Vyberte zip.
 
-   ![Install from Disk v Get Extensions](install_addon.png)
+   ![Install from Disk v Get Extensions](images/install_addon.png)
 
 4. Addon se objeví v seznamu **Installed**. Zkontrolujte, že je zapnutý.
 
@@ -60,7 +60,7 @@ Addon přidá záložku **Wood** do N panelu (boční panel 3D Viewportu, zobraz
    Jsou v něm všechny parametry. Každá změna materiál hned přestaví.
 5. V **Preset** vyberte dřevinu a pak upravte, co potřebujete.
 
-![Panel Create Wood](ui_panel.png)
+![Panel Create Wood](images/ui_panel.png)
 
 ### Pozdější úpravy materiálu
 
@@ -262,7 +262,7 @@ Model vychází z těchto zdrojů:
 - **Čelo a bok**: řez napříč osou kmene ukazuje kružnice letokruhů, řez podél osy pruhy.
   Šikmý řez ukazuje oblouky, tzv. **katedrály**.
 
-![Dřeň uvnitř prkna a mimo prkno](center_location.png)
+![Dřeň uvnitř prkna a mimo prkno](images/center_location.png)
 
 *Vlevo dřeň uvnitř prkna (rovné pruhy), vpravo dřeň daleko mimo prkno (katedrály).
 Stylizované vlastní hodnoty, neodpovídají žádné konkrétní dřevině.*
@@ -305,7 +305,7 @@ a místo, které leží v **85 % tohoto roku**. Celá část určuje, o který l
 desetinná část 0–1 určuje, kde uvnitř roku bod leží (z ní vzniká profil letokruhu). Při Latewood 0,2 je
 fáze 0–0,8 jarní dřevo a 0,8–1 letní dřevo. Jak ostrý je přechod mezi nimi, určuje profil (viz další krok).
 
-![Fáze roku](peachey_steps.png)
+![Fáze roku](images/peachey_steps.png)
 
 *Fáze roku (desetinná část $`t`$) zobrazená v odstínech šedi, pohled na čelo. Každý roční skok z bílé do černé je hranice mezi dvěma roky.*
 
@@ -326,7 +326,7 @@ Vlákna jsou jemný 3D šum silně roztažený podél osy kmene (jeho vstup Z se
 Na bocích tvoří tenké proužky, na čele tečky. Do profilu se míchají režimem Linear Light,
 ještě než se použije barva. Tím se posune hodnota profilu, takže vlákno převezme barvu sousední části roku.
 
-![Detail vláken](fibers_detail.png)
+![Detail vláken](images/fibers_detail.png)
 
 *Detail vláken na boku prkna.*
 
@@ -383,7 +383,7 @@ Rozsah výšek se rozdělí na stejné úseky a každý suk dostane náhodnou po
 Směr se mění o zlatý úhel 137,5° s malým náhodným rozptylem, takže suky míří do různých stran
 jako větve skutečného stromu.
 
-![Stejný suk ve třech vzdálenostech od dřeně](knot_distance.png)
+![Stejný suk ve třech vzdálenostech od dřeně](images/knot_distance.png)
 
 *Stejný suk řezaný ve třech vzdálenostech od dřeně, od nejbližší (vlevo) po nejvzdálenější (vpravo):
 suk řezaný podél větve, živý suk srostlý s letokruhy a mrtvý suk s tmavým obrysem.
@@ -417,9 +417,9 @@ skutečných renderů přes Blender spuštěný jako Python modul. Naměřené j
 a letním dřevem je odhad. U světlých dřev, jako je borovice, jde přesná barva proti čitelné kresbě, takže presety
 drží čitelný kontrast výměnou za malou odchylku od naměřeného průměru.
 
-![Presety dřevin z boku](presets_species_side_view.png)
+![Presety dřevin z boku](images/presets_species_side_view.png)
 
-![Presety dřevin shora](presets_species_top_view.png)
+![Presety dřevin shora](images/presets_species_top_view.png)
 
 *Zleva Spruce, Fir, Pine Sap a Larch, úprava Raw. Shora ve stejném pořadí (po řádcích).*
 
@@ -434,9 +434,9 @@ a pravidelné letokruhy, smrk z hor užší než z nížin, smrk z hnojené plan
 Švédska úzké. Density se přepočítává ze šířky letokruhu, takže poměry mezi presety odpovídají měřením,
 i když jsou letokruhy kvůli čitelnosti zobrazené asi desetkrát širší.
 
-![Presety stanovišť z boku](presets_sites_side_view.png)
+![Presety stanovišť z boku](images/presets_sites_side_view.png)
 
-![Presety stanovišť shora](presets_sites_top_view.png)
+![Presety stanovišť shora](images/presets_sites_top_view.png)
 
 *Zleva Spruce Resonance, Spruce Mountain, Spruce Lowland a Spruce Fertilized, úprava Raw. Shora ve stejném pořadí (po řádcích).*
 
@@ -457,7 +457,7 @@ Povrchová úprava posune všechny barvy materiálu o naměřený rozdíl v CIEL
 Posun je stejný pro všechny dřeviny, protože data pro každou kombinaci dřeviny a úpravy nejsou k dispozici.
 Posun laku vznikl porovnáním dvou různých studií, takže je jen hrubý odhad a nejspíš je větší než skutečný.
 
-![Povrchové úpravy](finishes.png)
+![Povrchové úpravy](images/finishes.png)
 
 *Preset Spruce, zleva Raw, Aged, Oiled a Lacquered.*
 
