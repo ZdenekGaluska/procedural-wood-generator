@@ -30,7 +30,7 @@ Dokumentace má tři části:
 
 ### Požadavky
 
-- Blender 5.2 (jediná verze, ve které byl addon testovaný). Addon používá jen shader uzly,
+- Blender 5.2 (v této verzi byl addon vyvinutý a testovaný; ukázkové video je nahrané v 5.3.1). Addon používá jen shader uzly,
   takže funguje v Cycles i EEVEE.
 - Objekt typu mesh. UV mapa není potřeba.
 
@@ -250,6 +250,18 @@ Model vychází z těchto zdrojů:
   způsob míchání vláken do letokruhů a nápad tmavé linky kolem mrtvého suku, která naznačuje mezeru mezi sukem
   a okolním dřevem.
 
+### Proč tento přístup
+
+**3D místo 2D textury.** Mnoho tutoriálů deformuje vlnovou texturu na UV mapě. Na rovině to vypadá dobře,
+ale na kvádru nenavazují hrany a suky působí jako nálepky. Ve 3D textuře navazují všechny stěny samy.
+
+**Peachey a Larsson.** Peacheyho model dává jednoduché časové pole, na které lze další vlastnosti navazovat,
+a Larssonová a kol. na něm staví suky. Liu a kol. (2016) popisují navíc póry, dřeňové paprsky a anizotropní
+odrazivost; z této práce jsem čerpal jen inspiraci, celý model je nad rozsah projektu. Metody založené na simulaci
+růstu na síti (Kratt a kol. 2015) nebo na neuronových sítích (Mokume 2025) řeší jinou úlohu a do shaderu se nehodí.
+
+**Shader uzly místo Geometry Nodes.** Geometry Nodes počítají po vrcholech, takže by detail závisel na hustotě sítě.
+
 ### Pojmy
 
 - **Letokruh**: dřevo, které strom přidá za jeden rok. Skládá se ze světlého **jarního dřeva** (rychlý růst na jaře,
@@ -460,6 +472,19 @@ Posun laku vznikl porovnáním dvou různých studií, takže je jen hrubý odha
 ![Povrchové úpravy](images/finishes.png)
 
 *Preset Spruce, zleva Raw, Aged, Oiled a Lacquered.*
+
+### Jak výsledek ověřit
+
+Postup pro ruční kontrolu na výchozí krychli (vždy se mění jen jeden parametr):
+
+| Nastavení | Co má být vidět |
+| --- | --- |
+| Lobe Strength 0, Irregularity 0 | Na horní stěně pravidelné soustředné kružnice se stejnou šířkou. |
+| Density na dvojnásobek | Dvakrát víc letokruhů. |
+| Axis Tilt Y 90° | Letokruhy se přesunou na boční stěny kolmé k ose X. |
+| Posun objektu v Object Mode | Kresba na objektu se nezmění. |
+| Posun meshe v Edit Mode | Kresba se změní. |
+| Stejný Knot Seed dvakrát | Stejné rozmístění suků. |
 
 ### Limitace
 
